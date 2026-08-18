@@ -1,0 +1,711 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mirror Check | Ford Diversity Lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Mali:wght@400;500;600;700&family=Kalam:wght@400;700&family=Zen+Maru+Gothic:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #f4f3f0;
+    --paper: #fbfaf8;
+    --ink: #2b2b2b;
+    --ink-soft: #6f6f6c;
+    --ink-faint: #9a9894;
+    --purple: #8a7fd6;
+    --purple-soft: #c9c2f0;
+    --line: #dcdad4;
+    --line-strong: #2b2b2b;
+    --radius-lg: 26px;
+    --radius-md: 18px;
+    --radius-sm: 14px;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html{ -webkit-text-size-adjust:100%; }
+  body{
+    font-family:'Mali', 'Zen Maru Gothic', sans-serif;
+    min-height:100vh;
+    width:100%;
+    background: var(--bg);
+    color: var(--ink);
+    display:flex; align-items:center; justify-content:center;
+    padding: clamp(14px, 4vw, 32px);
+  }
+  .container{
+    width:100%; max-width:640px;
+    background: var(--paper);
+    border: 1.5px solid var(--line-strong);
+    border-radius: var(--radius-lg);
+    padding: clamp(26px, 5vw, 48px) clamp(20px, 5vw, 44px) clamp(30px, 5.5vw, 52px);
+    position:relative;
+    box-shadow: 4px 4px 0 rgba(43,43,43,0.06);
+    animation: fadeIn 0.6s ease;
+    overflow:hidden;
+  }
+  .container::before{ content:none; }
+  .container::after{
+    content:""; position:absolute; left:0; right:0; bottom:0; height:4px;
+    background: linear-gradient(90deg, transparent, var(--purple) 15%, var(--purple) 85%, transparent);
+    opacity:0.8;
+  }
+  @keyframes fadeIn { from{opacity:0; transform:translateY(16px);} to{opacity:1; transform:translateY(0);} }
+
+  .topbar{ display:flex; align-items:center; justify-content:space-between; margin-bottom: clamp(20px, 4vw, 30px); flex-wrap:wrap; gap:10px; }
+  .brand{ display:flex; align-items:center; gap:10px; }
+  .seal{
+    width:38px; height:38px; border-radius:50%;
+    background: var(--paper);
+    border: 2px solid var(--ink);
+    display:flex; align-items:center; justify-content:center;
+    color: var(--ink); font-family:'Zen Maru Gothic', sans-serif; font-weight:700; font-size:16px;
+    flex-shrink:0;
+  }
+  .brand-text{ font-family:'Zen Maru Gothic', sans-serif; font-size:clamp(10px, 2.4vw, 12px); letter-spacing:2px; color: var(--ink-soft); text-transform:uppercase;}
+
+  .lang-toggle{ display:flex; border:1.5px solid var(--ink); border-radius:999px; overflow:hidden; font-family:'Zen Maru Gothic', sans-serif; background:var(--paper); }
+  .lang-toggle button{ border:none; background:transparent; padding:7px 15px; font-size:12px; cursor:pointer; color: var(--ink-soft); letter-spacing:1px; transition:all .25s ease; border-radius:999px; }
+  .lang-toggle button.active{ background: var(--ink); color:#fff; }
+
+  #screen-intro h1{ font-family:'Mali','Kalam',sans-serif; font-size: clamp(24px, 5.4vw, 32px); font-weight:700; line-height:1.5; margin-bottom:8px; color: var(--ink); }
+  .subtitle-jp{ font-family:'Zen Maru Gothic', sans-serif; font-size:11.5px; color: var(--ink-faint); letter-spacing:3px; margin-bottom:18px; }
+  #screen-intro p{ color: var(--ink-soft); font-size: clamp(13.5px, 2.4vw, 14.5px); line-height:1.9; margin-bottom:26px; }
+
+  .tag-row{ display:flex; gap:8px; flex-wrap:wrap; margin-bottom: clamp(24px, 5vw, 30px); }
+  .tag{ padding:7px 15px; border-radius:999px; font-size:12px; background: var(--paper); border:1.3px dashed var(--ink-faint); color: var(--ink-soft); font-family:'Zen Maru Gothic', sans-serif; }
+
+  .btn-primary{
+    width:100%; padding: clamp(14px, 3vw, 17px); border: 2px solid var(--ink); border-radius: 999px;
+    background: var(--ink); color:#fbfaf8; font-size: clamp(14px, 3vw, 15.5px); font-weight:700; cursor:pointer;
+    letter-spacing:2px; font-family:'Zen Maru Gothic', sans-serif;
+    box-shadow: 3px 3px 0 var(--purple-soft); transition: all 0.2s ease;
+  }
+  .btn-primary:hover{ transform:translate(-2px,-2px); box-shadow: 5px 5px 0 var(--purple-soft); }
+  .btn-primary:active{ transform:translate(0,0); box-shadow:1px 1px 0 var(--purple-soft); }
+
+  .progress-wrap{ margin-bottom: clamp(24px, 5vw, 30px); }
+  .progress-bar-bg{ width:100%; height:6px; background: var(--line); border-radius:99px; overflow:hidden; }
+  .progress-bar-fill{ height:100%; width:0%; background: var(--purple); border-radius:99px; transition: width .4s ease; }
+  .progress-label{ font-size:11.5px; color: var(--ink-soft); margin-top:10px; letter-spacing:1.5px; font-family:'Zen Maru Gothic', sans-serif; }
+
+  .q-title{ font-family:'Mali',sans-serif; font-size: clamp(17px, 3.8vw, 20px); font-weight:600; line-height:1.8; margin-bottom: clamp(22px, 5vw, 28px); color: var(--ink); }
+  .options{ display:flex; flex-direction:column; gap:12px; }
+  .option{
+    padding: 16px 20px; border-radius: var(--radius-sm); cursor:pointer;
+    background: var(--paper); border:1.5px solid var(--line);
+    font-size: clamp(13.5px, 2.6vw, 14px); line-height:1.75; color: var(--ink-soft);
+    transition: all 0.2s ease; position:relative;
+  }
+  .option::before{ content:""; position:absolute; left:10px; top:8px; bottom:8px; width:3px; border-radius:99px; background:transparent; transition:.2s; }
+  .option:hover{ background: var(--bg); border-color: var(--ink); color: var(--ink); transform: translateY(-1px); padding-left:26px; }
+  .option:hover::before{ background: var(--purple); }
+
+  #screen-result{ display:none; text-align:center; }
+  .result-badge{
+    width: clamp(90px, 18vw, 110px); height: clamp(90px, 18vw, 110px); border-radius:50%; margin:0 auto 22px auto;
+    display:flex; align-items:center; justify-content:center; font-size: clamp(36px, 8vw, 44px);
+    background: var(--paper); border:2.5px solid var(--ink);
+    box-shadow: 4px 4px 0 var(--purple-soft); animation: pop .5s ease;
+  }
+  @keyframes pop{ 0%{transform:scale(.5); opacity:0;} 100%{transform:scale(1); opacity:1;} }
+  .result-sub{ font-family:'Zen Maru Gothic', sans-serif; font-size:12px; color: var(--purple); text-transform:uppercase; letter-spacing:3px; margin-bottom:10px; }
+  .result-type{ font-family:'Mali',sans-serif; font-size: clamp(22px, 4.8vw, 27px); font-weight:700; margin-bottom:14px; color: var(--ink); }
+  .result-desc{ font-size: clamp(13.5px, 2.6vw, 14px); color: var(--ink-soft); line-height:1.9; margin-bottom:26px; text-align:left; }
+
+  .result-card{
+    background: var(--paper); border:1.5px solid var(--line);
+    border-radius: var(--radius-md); padding:22px; margin-bottom:18px; text-align:left;
+    border-left: 3px solid var(--purple);
+  }
+  .result-card h3{ font-family:'Zen Maru Gothic', sans-serif; font-size:12.5px; color: var(--ink); margin-bottom:10px; letter-spacing:1px; }
+  .result-card p{ font-size:13.5px; color: var(--ink-soft); line-height:1.8; }
+
+  /* RADAR */
+  .radar-box{
+    background: var(--paper); border:1.5px solid var(--line); border-radius: var(--radius-md);
+    padding: clamp(16px, 4vw, 20px) clamp(12px, 3vw, 16px) 12px; margin-bottom:18px;
+  }
+  .radar-title{
+    font-family:'Zen Maru Gothic', sans-serif; font-size:12.5px; color: var(--ink);
+    letter-spacing:1px; margin-bottom:6px; text-align:left; padding-left:6px;
+  }
+  .radar-note{ font-size:11.5px; color: var(--ink-faint); text-align:left; padding-left:6px; margin-bottom:6px; }
+  #radarCanvas{ width:100%; max-width:340px; height:auto; display:block; margin:0 auto; }
+  .radar-legend{ display:flex; flex-wrap:wrap; gap:8px; justify-content:center; margin-top:6px; }
+  .legend-item{ font-size:11.5px; color:var(--ink-soft); background:var(--bg); border:1px solid var(--line); border-radius:999px; padding:5px 12px; }
+
+  /* ACCORDION */
+  .accordion{ text-align:left; margin-bottom:6px; }
+  .acc-head{
+    width:100%; display:flex; align-items:center; justify-content:space-between;
+    padding:15px 20px; border:1.5px solid var(--ink); border-radius: 999px;
+    background: var(--paper); cursor:pointer;
+    font-family:'Zen Maru Gothic', sans-serif; font-size:13.5px; color:var(--ink); letter-spacing:1px;
+    transition:.2s;
+  }
+  .acc-head:hover{ background: var(--bg); }
+  .acc-arrow{ transition: transform .3s ease; color:var(--purple); font-size:12px; }
+  .accordion.open .acc-arrow{ transform: rotate(180deg); }
+  .acc-body{ max-height:0; overflow:hidden; transition: max-height .45s ease; }
+  .acc-inner{ padding:14px 4px 2px; display:flex; flex-direction:column; gap:10px; }
+  .type-item{ border:1.5px solid var(--line); border-radius: var(--radius-sm); overflow:hidden; background: var(--paper); }
+  .type-head{
+    display:flex; align-items:center; gap:10px; padding:14px 16px; cursor:pointer;
+    font-size:14px; font-weight:600; color:var(--ink);
+  }
+  .type-head .emo{ font-size:20px; }
+  .type-head .score{ margin-left:auto; font-size:11.5px; color:var(--ink-faint); font-family:'Zen Maru Gothic', sans-serif; }
+  .type-body{ max-height:0; overflow:hidden; transition:max-height .4s ease; }
+  .type-body p{ font-size:13px; color:var(--ink-soft); line-height:1.85; padding:0 16px 16px; }
+  .type-item.current{ border-color: var(--ink); border-left:3px solid var(--purple); }
+
+  .grid2{ display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:24px; }
+  .btn-secondary{
+    padding:14px; border-radius: 999px; border:1.5px solid var(--ink); 
+    background: transparent; color: var(--ink); font-size:13.5px; cursor:pointer; font-weight:600;
+    font-family:'Zen Maru Gothic', sans-serif; letter-spacing:1px; transition: all .2s ease;
+  }
+  .btn-secondary:hover{ background: var(--bg); }
+
+  .screen{ display:none; }
+  .screen.active{ display:block; }
+  .footer-note{ display:block; text-align:center; font-size:10.5px; color:var(--ink-faint); margin-top:24px; letter-spacing:1px; font-family:'Zen Maru Gothic', sans-serif; }
+  .divider{ width:36px; height:2px; border-radius:99px; background: var(--purple); margin:0 auto 20px auto; opacity:0.9;}
+
+  /* ---------- RESPONSIVE ---------- */
+  @media (max-width: 600px){
+    body{ padding:14px; align-items:flex-start; }
+    .container{ border-radius: var(--radius-md); padding:24px 18px 30px; }
+    .grid2{ grid-template-columns: 1fr; }
+    .topbar{ margin-bottom:20px; }
+  }
+  @media (max-width: 380px){
+    .seal{ width:32px; height:32px; font-size:14px; }
+    .result-badge{ margin-bottom:16px; }
+  }
+  @media (min-width: 900px){
+    .container{ max-width:680px; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <div class="topbar">
+    <div class="brand">
+      <div class="seal">🪞</div>
+      <div class="brand-text" id="brandText">FORD · DIVERSITY LAB</div>
+    </div>
+    <div class="lang-toggle">
+      <button id="btnTH" class="active" onclick="setLang('th')">ไทย</button>
+      <button id="btnEN" onclick="setLang('en')">EN</button>
+    </div>
+  </div>
+
+  <!-- INTRO -->
+  <div class="screen active" id="screen-intro">
+    <div class="subtitle-jp" id="introJp">MIRROR CHECK</div>
+    <h1 id="introTitle"></h1>
+    <p id="introDesc"></p>
+    <div class="tag-row" id="introTags"></div>
+    <button class="btn-primary" onclick="startQuiz()" id="btnStart"></button>
+  </div>
+
+  <!-- QUIZ -->
+  <div class="screen" id="screen-quiz">
+    <div class="progress-wrap">
+      <div class="progress-bar-bg"><div class="progress-bar-fill" id="progressFill"></div></div>
+      <div class="progress-label" id="progressLabel"></div>
+    </div>
+    <div class="q-title" id="qTitle"></div>
+    <div class="options" id="qOptions"></div>
+  </div>
+
+  <!-- RESULT -->
+  <div class="screen" id="screen-result">
+    <div class="divider"></div>
+    <div class="result-badge" id="resultEmoji">🪞</div>
+    <div class="result-sub" id="resultSubLabel"></div>
+    <div class="result-type" id="resultType">-</div>
+    <div class="result-desc" id="resultDesc"></div>
+
+    <!-- SKILL RADAR -->
+    <div class="radar-box">
+      <div class="radar-title" id="radarTitle"></div>
+      <div class="radar-note" id="radarNote"></div>
+      <canvas id="radarCanvas" width="680" height="600"></canvas>
+      <div class="radar-legend" id="radarLegend"></div>
+    </div>
+
+    <div class="result-card">
+      <h3 id="strengthLabel"></h3>
+      <p id="resultStrength"></p>
+    </div>
+    <div class="result-card">
+      <h3 id="growthLabel"></h3>
+      <p id="resultGrowth"></p>
+    </div>
+
+    <!-- ACCORDION : OTHER TYPES -->
+    <div class="accordion" id="accOther">
+      <div class="acc-head" onclick="toggleAccordion()">
+        <span id="accHeadText"></span>
+        <span class="acc-arrow">▼</span>
+      </div>
+      <div class="acc-body" id="accBody">
+        <div class="acc-inner" id="accInner"></div>
+      </div>
+    </div>
+
+    <div class="grid2">
+      <button class="btn-secondary" onclick="restart()" id="btnRestart"></button>
+      <button class="btn-secondary" onclick="shareResult()" id="btnShare"></button>
+    </div>
+  </div>
+
+  <div class="footer-note" id="footerNote"></div>
+</div>
+
+<script>
+const content = {
+  th: {
+    brand: "FORD · DIVERSITY LAB",
+    introJp: "MIRROR CHECK",
+    introTitle: "Mirror Check<br>คุณมองโลกผ่านมุมมองแบบไหน?",
+    introDesc: "แบบทดสอบเชิงจิตวิทยา 6 สถานการณ์ ออกแบบจากแนวคิดเรื่อง Unconscious Bias และ Cognitive Bias ที่มนุษย์ทุกคนมีโดยไม่รู้ตัว ไม่มีคำตอบถูกหรือผิด เลือกคำตอบที่ใกล้เคียงสัญชาตญาณแรกของคุณที่สุด",
+    tags: ["⏱ 3 นาที", "🪞 จิตวิทยาการรู้คิด", "🤝 ไม่มีใครเห็นคำตอบคุณ"],
+    btnStart: "เริ่มส่องกระจก →",
+    progressLabelFn: (i,n) => `คำถามที่ ${i} / ${n}`,
+    resultSubLabel: "ผลการสะท้อนความคิด",
+    strengthLabel: "✨ จุดแข็งของคุณ",
+    growthLabel: "🎯 สิ่งที่ควรลองฝึก",
+    radarTitle: "📊 Skill Radar — สัดส่วนมุมมองของคุณ",
+    radarNote: "กราฟนี้แสดงสัดส่วนคำตอบของคุณในแต่ละแนวคิด ทุกคนมีทั้ง 4 ด้านผสมกัน",
+    accHead: "ดูไทป์อื่น (อีก 3 แบบ)",
+    accHeadOpen: "ซ่อนไทป์อื่น",
+    btnRestart: "ทำอีกครั้ง",
+    btnShare: "แชร์ผลลัพธ์",
+    footerNote: "ส่วนหนึ่งของกิจกรรม Ford Bias Busters",
+    shareAlert: "ในเวอร์ชันจริง ปุ่มนี้จะให้แชร์ผลลัพธ์ไปยัง Ford Internal Community หรือดาวน์โหลดเป็นภาพการ์ดสวยๆ ได้ครับ",
+    axis: { fast:"ตัดสินไว", comfort:"ความคุ้นเคย", reflector:"ไตร่ตรอง", observer:"สังเกตการณ์" },
+    questions: [
+      {
+        q: "เมื่อเจอไอเดียใหม่ที่ 'ขัดกับความเชื่อเดิม' ของคุณอย่างชัดเจน ปฏิกิริยาแรกในใจคุณมักเป็นแบบไหน (Confirmation Bias)",
+        options: [
+          { text: "รู้สึกต่อต้านทันที และเริ่มหาเหตุผลมาหักล้างโดยอัตโนมัติ", type: "fast" },
+          { text: "รู้สึกไม่สบายใจนิดหน่อย แต่บังคับตัวเองให้ฟังจนจบก่อนตัดสิน", type: "reflector" },
+          { text: "เงียบไว้ก่อน ไม่แสดงออก แล้วค่อยประมวลผลทีหลังตามลำพัง", type: "observer" }
+        ]
+      },
+      {
+        q: "เพื่อนร่วมทีมทำผิดพลาด vs. คุณทำผิดพลาดเรื่องเดียวกัน คุณมักอธิบายเหตุผลต่างกันไหม (Actor-Observer Bias)",
+        options: [
+          { text: "เวลาคนอื่นพลาด มักคิดว่า 'เขาไม่รอบคอบ' แต่พอตัวเองพลาด มักคิดว่า 'วันนี้สถานการณ์มันบีบบังคับ'", type: "fast" },
+          { text: "พยายามเตือนตัวเองให้มองทั้งสองกรณีด้วยมาตรฐานเดียวกัน แม้จะทำได้ไม่สมบูรณ์แบบ", type: "reflector" },
+          { text: "ไม่ค่อยรีบตัดสิน มักรอฟังเหตุผลของทั้งสองฝ่ายก่อนสรุปในใจ", type: "observer" }
+        ]
+      },
+      {
+        q: "คนที่พูดจาฉะฉาน มั่นใจสูง กับคนที่พูดช้าแต่เนื้อหาแน่น คุณมักให้ 'น้ำหนักความน่าเชื่อถือ' กับใครมากกว่ากันโดยไม่ทันตั้งตัว (Halo Effect)",
+        options: [
+          { text: "คนที่พูดมั่นใจ เพราะความมั่นใจมักถูกตีความว่าคือความสามารถ", type: "fast" },
+          { text: "พยายามแยกระหว่าง 'วิธีการนำเสนอ' กับ 'เนื้อหาจริง' ก่อนตัดสิน", type: "reflector" },
+          { text: "รอฟังทั้งสองคนจบ แล้วเทียบเนื้อหาอย่างเงียบๆ ในใจ", type: "observer" }
+        ]
+      },
+      {
+        q: "ถ้าให้เลือกทำงานกับทีมที่ 'คิดคล้ายคุณ' กับทีมที่ 'คิดต่างจากคุณมาก' แบบไหนทำให้คุณรู้สึกปลอดภัยกว่า (In-group Bias)",
+        options: [
+          { text: "ทีมที่คิดคล้ายกัน เพราะเข้าใจกันง่าย ลดความขัดแย้ง", type: "comfort" },
+          { text: "อยากได้ทีมที่คิดต่าง แต่ยอมรับว่าต้องใช้พลังใจมากกว่าปกติ", type: "reflector" },
+          { text: "ไม่ค่อยสนใจว่าทีมจะคิดเหมือนหรือต่าง ขอแค่ทุกคนมีพื้นที่พูดเท่ากัน", type: "observer" }
+        ]
+      },
+      {
+        q: "เวลาตัดสินใจเรื่องสำคัญ คุณมักอ้างอิงจาก 'เหตุการณ์ล่าสุดที่จำได้ชัด' มากกว่าข้อมูลระยะยาวหรือไม่ (Availability Heuristic)",
+        options: [
+          { text: "ใช่ มักตัดสินใจตามเหตุการณ์ที่เพิ่งเจอมาเร็วๆ นี้เป็นหลัก", type: "fast" },
+          { text: "พยายามถามตัวเองว่า 'นี่คือภาพรวมจริง หรือแค่เหตุการณ์ที่จำได้ชัดที่สุด'", type: "reflector" },
+          { text: "มักเก็บข้อมูลไว้เงียบๆ สังเกตแพทเทิร์นในระยะยาวก่อนสรุป", type: "observer" }
+        ]
+      },
+      {
+        q: "เมื่อเจอความเห็นต่างที่รุนแรงในทีม สัญชาตญาณแรกของคุณคืออะไร",
+        options: [
+          { text: "อยากพิสูจน์ว่าฝั่งตัวเองถูก และหาเหตุผลมาสนับสนุนทันที", type: "fast" },
+          { text: "ถามคำถามเพื่อทำความเข้าใจ 'ที่มา' ของความเห็นเขาก่อน", type: "reflector" },
+          { text: "เลือกสงบนิ่งไว้ก่อน ประเมินสถานการณ์ทั้งหมดก่อนพูดอะไร", type: "observer" }
+        ]
+      }
+    ],
+    results: {
+      fast: {
+        emoji: "⚡",
+        type: "The Fast Judger",
+        desc: "คุณมีแนวโน้มตัดสินใจไวและเชื่อสัญชาตญาณแรกของตัวเองสูง ซึ่งช่วยให้ตัดสินใจได้รวดเร็วในสถานการณ์กดดัน แต่จิตวิทยาการรู้คิดชี้ว่า ความเร็วนี้มักมาพร้อมกับ Confirmation Bias และ Halo Effect ที่ทำให้เรามองข้ามข้อมูลรอบด้าน",
+        strength: "ตัดสินใจเด็ดขาด กล้าเลือก ทำให้งานเดินหน้าได้เร็วในสถานการณ์ที่ต้องการความรวดเร็ว",
+        growth: "ลองฝึกเทคนิค 'หยุดนับ 5 วินาที' ก่อนสรุปความเห็นเกี่ยวกับคนหรือไอเดียใหม่ เพื่อเปิดพื้นที่ให้สมองส่วนคิดวิเคราะห์ทำงานทันสมองส่วนสัญชาตญาณ"
+      },
+      comfort: {
+        emoji: "🛋️",
+        type: "The Comfort Zone Lover",
+        desc: "คุณให้คุณค่ากับความมั่นคงและความคุ้นเคยสูง ซึ่งมักมาจากกลไกป้องกันตัวเองทางจิตวิทยาที่เรียกว่า In-group Bias คือรู้สึกปลอดภัยกับคนหรือความคิดที่คล้ายตัวเอง แต่บางครั้งอาจทำให้พลาดมุมมองใหม่ๆ ที่ต่างออกไป",
+        strength: "สร้างความมั่นคงให้ทีม ทำงานสม่ำเสมอ และเป็นเสาหลักที่คนอื่นพึ่งพาได้",
+        growth: "ลองตั้งเป้าฟังความเห็นจากคนที่คิดต่างจากคุณอย่างน้อยสัปดาห์ละ 1 ครั้ง แล้วสังเกตความรู้สึกไม่สบายใจที่เกิดขึ้น—นั่นคือสัญญาณว่าคุณกำลังเติบโต"
+      },
+      reflector: {
+        emoji: "🪞",
+        type: "The Balanced Reflector",
+        desc: "คุณมีแนวโน้มจะหยุดคิดใคร่ครวญก่อนตัดสินใจ และรู้ตัวว่าอคติทางความคิดสามารถเกิดขึ้นได้ทุกเมื่อ นี่คือจุดเริ่มต้นสำคัญของ Metacognition หรือ 'การคิดเกี่ยวกับความคิดตัวเอง' ซึ่งเป็นทักษะที่ลดอคติได้อย่างมีประสิทธิภาพที่สุด",
+        strength: "เปิดกว้าง ยืดหยุ่นทางความคิด และมักตัดสินใจอย่างรอบคอบโดยคำนึงถึงหลายมุมมอง",
+        growth: "ลองส่งต่อวิธีคิดนี้ให้ทีม เช่น ชวนเพื่อนร่วมงานตั้งคำถามทบทวนก่อนตัดสินใจสำคัญร่วมกัน เพื่อสร้างวัฒนธรรมการคิดไตร่ตรองในทีม"
+      },
+      observer: {
+        emoji: "👀",
+        type: "The Silent Observer",
+        desc: "คุณมักสังเกตสถานการณ์และประมวลผลอย่างเงียบๆ ก่อนแสดงความเห็น ทำให้มองเห็นภาพรวมและแพทเทิร์นได้ดี แต่จิตวิทยากลุ่มชี้ว่า การเงียบเกินไปอาจทำให้เสียงของคุณไม่ถูกนำไปพิจารณาในเวลาที่สำคัญ (Silent Bias)",
+        strength: "มองภาพรวมได้ดี ไม่ตัดสินใจหุนหันพลันแล่น และรับฟังผู้อื่นอย่างตั้งใจ",
+        growth: "ลองฝึกพูดความเห็นของตัวเองออกมาแม้ยังไม่มั่นใจเต็มร้อย เพราะมุมมองที่ผ่านการสังเกตมาอย่างดีของคุณ มีคุณค่ามากกว่าที่คิด"
+      }
+    }
+  },
+  en: {
+    brand: "FORD · DIVERSITY LAB",
+    introJp: "MIRROR CHECK",
+    introTitle: "Mirror Check<br>What Lens Do You See the World Through?",
+    introDesc: "A 6-scenario psychological reflection built on the science of Unconscious Bias and Cognitive Bias — mental shortcuts every human brain uses without realizing it. There are no right or wrong answers, just choose what feels closest to your first instinct.",
+    tags: ["⏱ 3 minutes", "🪞 Cognitive Psychology", "🤝 Your answers stay private"],
+    btnStart: "Begin the Reflection →",
+    progressLabelFn: (i,n) => `Question ${i} of ${n}`,
+    resultSubLabel: "Your Reflection Result",
+    strengthLabel: "✨ Your Strength",
+    growthLabel: "🎯 A Practice Worth Trying",
+    radarTitle: "📊 Skill Radar — Your Thinking Profile",
+    radarNote: "This chart shows how your answers spread across the four mindsets. Everyone carries a mix of all four.",
+    accHead: "See the other types (3 more)",
+    accHeadOpen: "Hide other types",
+    btnRestart: "Try Again",
+    btnShare: "Share Result",
+    footerNote: "Part of the Ford Bias Busters Program",
+    shareAlert: "In the live version, this button would share your result to the Ford Internal Community or download it as a shareable card.",
+    axis: { fast:"Fast Judging", comfort:"Familiarity", reflector:"Reflection", observer:"Observation" },
+    questions: [
+      {
+        q: "When you encounter a new idea that clearly contradicts your existing belief, what's your first instinct? (Confirmation Bias)",
+        options: [
+          { text: "Immediate resistance — I start finding reasons to dismiss it right away", type: "fast" },
+          { text: "A moment of discomfort, but I push myself to hear it fully before judging", type: "reflector" },
+          { text: "I stay quiet, absorb it, and process my thoughts privately later", type: "observer" }
+        ]
+      },
+      {
+        q: "A teammate makes a mistake vs. you make the same mistake — do you explain it differently? (Actor-Observer Bias)",
+        options: [
+          { text: "When others slip up, I think 'they weren't careful'; when I do, I think 'the situation forced me'", type: "fast" },
+          { text: "I try to remind myself to judge both cases by the same standard, even if imperfectly", type: "reflector" },
+          { text: "I rarely rush to judge — I wait to hear both sides before forming an opinion", type: "observer" }
+        ]
+      },
+      {
+        q: "A confident, fluent speaker vs. someone who speaks slowly but with substance — who do you instinctively trust more? (Halo Effect)",
+        options: [
+          { text: "The confident speaker — confidence often reads as competence to me", type: "fast" },
+          { text: "I try to separate 'delivery style' from 'actual content' before deciding", type: "reflector" },
+          { text: "I wait for both to finish, then quietly compare the substance in my mind", type: "observer" }
+        ]
+      },
+      {
+        q: "Working with a team that 'thinks like you' vs. one that 'thinks very differently' — which feels safer? (In-group Bias)",
+        options: [
+          { text: "A like-minded team — it's easier to understand each other and avoid conflict", type: "comfort" },
+          { text: "I want a team that thinks differently, though I admit it takes more mental energy", type: "reflector" },
+          { text: "I don't mind either way, as long as everyone gets equal space to speak", type: "observer" }
+        ]
+      },
+      {
+        q: "When making an important decision, do you rely more on 'the most recent vivid event' than long-term data? (Availability Heuristic)",
+        options: [
+          { text: "Yes, I tend to decide based mostly on whatever happened most recently", type: "fast" },
+          { text: "I try to ask myself: 'Is this the real pattern, or just what I remember most vividly?'", type: "reflector" },
+          { text: "I quietly gather information and observe long-term patterns before concluding", type: "observer" }
+        ]
+      },
+      {
+        q: "When a heated disagreement happens in your team, what's your first instinct?",
+        options: [
+          { text: "I want to prove my side is right and immediately gather supporting arguments", type: "fast" },
+          { text: "I ask questions to understand where their view is really coming from", type: "reflector" },
+          { text: "I stay calm and observe the whole situation before saying anything", type: "observer" }
+        ]
+      }
+    ],
+    results: {
+      fast: {
+        emoji: "⚡",
+        type: "The Fast Judger",
+        desc: "You tend to decide quickly and trust your first instinct strongly — a real advantage under pressure. But cognitive psychology shows this speed often comes paired with Confirmation Bias and the Halo Effect, which can cause you to overlook important context.",
+        strength: "Decisive and bold — you keep things moving fast when speed truly matters.",
+        growth: "Try the '5-second pause' technique before forming an opinion about a new person or idea, giving your analytical brain time to catch up with your instinct."
+      },
+      comfort: {
+        emoji: "🛋️",
+        type: "The Comfort Zone Lover",
+        desc: "You value stability and familiarity — often a psychological safety mechanism known as In-group Bias, where similarity feels safe. This builds consistency, but may cause you to miss valuable perspectives that differ from your own.",
+        strength: "You bring stability to your team — consistent, dependable, and a steady anchor for others.",
+        growth: "Set a goal to genuinely listen to someone who thinks differently at least once a week, and notice the discomfort — that's a sign of growth."
+      },
+      reflector: {
+        emoji: "🪞",
+        type: "The Balanced Reflector",
+        desc: "You tend to pause and reflect before deciding, aware that bias can creep in at any moment. This is Metacognition — 'thinking about your own thinking' — one of the most effective tools for reducing unconscious bias.",
+        strength: "Open-minded and flexible, you make thoughtful decisions that consider multiple perspectives.",
+        growth: "Share this habit with your team — invite colleagues to pause and question assumptions together before major decisions, building a culture of reflection."
+      },
+      observer: {
+        emoji: "👀",
+        type: "The Silent Observer",
+        desc: "You quietly observe and process situations before speaking, giving you a strong grasp of the bigger picture. But group psychology shows that staying too silent can mean your voice goes unheard exactly when it matters most (Silent Bias).",
+        strength: "You see the big picture clearly, rarely act impulsively, and listen to others attentively.",
+        growth: "Practice voicing your opinion even when you're not 100% certain — your carefully observed perspective is more valuable than you think."
+      }
+    }
+  }
+};
+
+const ORDER = ['fast','reflector','observer','comfort'];
+let lang = 'th';
+let current = 0;
+let accOpen = false;
+let scores = { fast:0, comfort:0, reflector:0, observer:0 };
+
+function applyStaticText(){
+  const c = content[lang];
+  document.getElementById('brandText').textContent = c.brand;
+  document.getElementById('introJp').textContent = c.introJp;
+  document.getElementById('introTitle').innerHTML = c.introTitle;
+  document.getElementById('introDesc').textContent = c.introDesc;
+  document.getElementById('introTags').innerHTML = c.tags.map(t => `<div class="tag">${t}</div>`).join('');
+  document.getElementById('btnStart').textContent = c.btnStart;
+  document.getElementById('resultSubLabel').textContent = c.resultSubLabel;
+  document.getElementById('strengthLabel').textContent = c.strengthLabel;
+  document.getElementById('growthLabel').textContent = c.growthLabel;
+  document.getElementById('radarTitle').textContent = c.radarTitle;
+  document.getElementById('radarNote').textContent = c.radarNote;
+  document.getElementById('accHeadText').textContent = accOpen ? c.accHeadOpen : c.accHead;
+  document.getElementById('btnRestart').textContent = c.btnRestart;
+  document.getElementById('btnShare').textContent = c.btnShare;
+  document.getElementById('footerNote').textContent = c.footerNote;
+  document.documentElement.lang = lang;
+}
+
+function setLang(l){
+  lang = l;
+  document.getElementById('btnTH').classList.toggle('active', l==='th');
+  document.getElementById('btnEN').classList.toggle('active', l==='en');
+  applyStaticText();
+  if(document.getElementById('screen-quiz').classList.contains('active')) renderQuestion();
+  if(document.getElementById('screen-result').style.display === 'block') showResult(false);
+}
+
+function startQuiz(){
+  document.getElementById('screen-intro').classList.remove('active');
+  document.getElementById('screen-quiz').classList.add('active');
+  current = 0;
+  scores = { fast:0, comfort:0, reflector:0, observer:0 };
+  renderQuestion();
+}
+
+function renderQuestion(){
+  const c = content[lang];
+  const q = c.questions[current];
+  document.getElementById('qTitle').textContent = q.q;
+  const optWrap = document.getElementById('qOptions');
+  optWrap.innerHTML = '';
+  q.options.forEach(opt => {
+    const div = document.createElement('div');
+    div.className = 'option';
+    div.textContent = opt.text;
+    div.onclick = () => selectOption(opt.type);
+    optWrap.appendChild(div);
+  });
+  document.getElementById('progressLabel').textContent = c.progressLabelFn(current+1, c.questions.length);
+  document.getElementById('progressFill').style.width = `${(current/c.questions.length)*100}%`;
+}
+
+function selectOption(type){
+  scores[type] += 1;
+  current++;
+  const c = content[lang];
+  if(current < c.questions.length){
+    renderQuestion();
+  } else {
+    document.getElementById('progressFill').style.width = `100%`;
+    setTimeout(() => showResult(true), 250);
+  }
+}
+
+function showResult(switchScreen){
+  const c = content[lang];
+  if(switchScreen){
+    document.getElementById('screen-quiz').classList.remove('active');
+    document.getElementById('screen-result').style.display = 'block';
+  }
+  const topType = Object.keys(scores).reduce((a,b) => scores[a] >= scores[b] ? a : b);
+  const r = c.results[topType];
+
+  document.getElementById('resultEmoji').textContent = r.emoji;
+  document.getElementById('resultType').textContent = r.type;
+  document.getElementById('resultDesc').textContent = r.desc;
+  document.getElementById('resultStrength').textContent = r.strength;
+  document.getElementById('resultGrowth').textContent = r.growth;
+
+  drawRadar(switchScreen);
+  renderLegend();
+  renderOtherTypes(topType);
+}
+
+/* ---------- RADAR CHART ---------- */
+function renderLegend(){
+  const c = content[lang];
+  const total = ORDER.reduce((s,k)=>s+scores[k],0) || 1;
+  document.getElementById('radarLegend').innerHTML = ORDER.map(k =>
+    `<span class="legend-item">${c.results[k].emoji} ${c.axis[k]} · ${Math.round(scores[k]/total*100)}%</span>`
+  ).join('');
+}
+
+function drawRadar(animate){
+  const canvas = document.getElementById('radarCanvas');
+  const ctx = canvas.getContext('2d');
+  const c = content[lang];
+  const W = canvas.width, H = canvas.height;
+  const cx = W/2, cy = H/2 + 10, R = 175;
+  const maxVal = Math.max(3, ...ORDER.map(k=>scores[k]));
+  const n = ORDER.length;
+  const angle = i => (Math.PI*2*i/n) - Math.PI/2;
+
+  const start = performance.now();
+  const dur = animate ? 700 : 0;
+
+  function frame(now){
+    const p = dur === 0 ? 1 : Math.min(1, (now-start)/dur);
+    const ease = 1 - Math.pow(1-p, 3);
+    ctx.clearRect(0,0,W,H);
+
+    // grid rings
+    for(let ring=1; ring<=4; ring++){
+      const rr = R*ring/4;
+      ctx.beginPath();
+      for(let i=0;i<n;i++){
+        const x = cx + rr*Math.cos(angle(i)), y = cy + rr*Math.sin(angle(i));
+        i===0 ? ctx.moveTo(x,y) : ctx.lineTo(x,y);
+      }
+      ctx.closePath();
+      ctx.strokeStyle = ring===4 ? '#d9cdb4' : 'rgba(217,205,180,0.65)';
+      ctx.lineWidth = ring===4 ? 2 : 1.2;
+      ctx.stroke();
+    }
+    // spokes
+    ctx.strokeStyle = 'rgba(217,205,180,0.9)'; ctx.lineWidth = 1.2;
+    for(let i=0;i<n;i++){
+      ctx.beginPath(); ctx.moveTo(cx,cy);
+      ctx.lineTo(cx + R*Math.cos(angle(i)), cy + R*Math.sin(angle(i)));
+      ctx.stroke();
+    }
+    // data polygon
+    ctx.beginPath();
+    for(let i=0;i<n;i++){
+      const v = (scores[ORDER[i]]/maxVal) * ease;
+      const rr = Math.max(R*0.06, R*v);
+      const x = cx + rr*Math.cos(angle(i)), y = cy + rr*Math.sin(angle(i));
+      i===0 ? ctx.moveTo(x,y) : ctx.lineTo(x,y);
+    }
+    ctx.closePath();
+    ctx.fillStyle = 'rgba(181,72,47,0.18)';
+    ctx.fill();
+    ctx.strokeStyle = '#b5482f'; ctx.lineWidth = 2.5; ctx.stroke();
+    // points
+    for(let i=0;i<n;i++){
+      const v = (scores[ORDER[i]]/maxVal) * ease;
+      const rr = Math.max(R*0.06, R*v);
+      const x = cx + rr*Math.cos(angle(i)), y = cy + rr*Math.sin(angle(i));
+      ctx.beginPath(); ctx.arc(x,y,5,0,Math.PI*2);
+      ctx.fillStyle = '#b5482f'; ctx.fill();
+      ctx.strokeStyle = '#fffdf8'; ctx.lineWidth = 2; ctx.stroke();
+    }
+    // labels
+    ctx.fillStyle = '#6b5f52';
+    ctx.font = '600 22px "Noto Serif Thai", sans-serif';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    for(let i=0;i<n;i++){
+      const lr = R + 40;
+      const x = cx + lr*Math.cos(angle(i)), y = cy + lr*Math.sin(angle(i));
+      ctx.fillText(c.axis[ORDER[i]], x, y);
+      ctx.fillStyle = '#a98a4c';
+      ctx.font = '500 18px "Zen Maru Gothic", sans-serif';
+      ctx.fillText(String(scores[ORDER[i]]), x, y + 24);
+      ctx.fillStyle = '#6b5f52';
+      ctx.font = '600 22px "Noto Serif Thai", sans-serif';
+    }
+    if(p < 1) requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+}
+
+/* ---------- ACCORDION ---------- */
+function renderOtherTypes(topType){
+  const c = content[lang];
+  const inner = document.getElementById('accInner');
+  inner.innerHTML = '';
+  ORDER.filter(k => k !== topType).forEach(k => {
+    const r = c.results[k];
+    const item = document.createElement('div');
+    item.className = 'type-item';
+    item.innerHTML = `
+      <div class="type-head">
+        <span class="emo">${r.emoji}</span>
+        <span>${r.type}</span>
+        <span class="score">${c.axis[k]} · ${scores[k]}</span>
+      </div>
+      <div class="type-body"><p>${r.desc}</p></div>`;
+    const head = item.querySelector('.type-head');
+    const body = item.querySelector('.type-body');
+    head.onclick = () => {
+      const open = body.style.maxHeight && body.style.maxHeight !== '0px';
+      body.style.maxHeight = open ? '0px' : body.scrollHeight + 'px';
+      if(!open) setTimeout(syncAccHeight, 420);
+      else setTimeout(syncAccHeight, 420);
+    };
+    inner.appendChild(item);
+  });
+  if(accOpen) syncAccHeight();
+}
+
+function syncAccHeight(){
+  const body = document.getElementById('accBody');
+  body.style.maxHeight = accOpen ? (document.getElementById('accInner').scrollHeight + 20) + 'px' : '0px';
+}
+
+function toggleAccordion(){
+  accOpen = !accOpen;
+  document.getElementById('accOther').classList.toggle('open', accOpen);
+  document.getElementById('accHeadText').textContent = accOpen ? content[lang].accHeadOpen : content[lang].accHead;
+  syncAccHeight();
+}
+
+function restart(){
+  current = 0;
+  accOpen = false;
+  document.getElementById('accOther').classList.remove('open');
+  syncAccHeight();
+  scores = { fast:0, comfort:0, reflector:0, observer:0 };
+  document.getElementById('screen-result').style.display = 'none';
+  document.getElementById('screen-intro').classList.add('active');
+  applyStaticText();
+}
+
+function shareResult(){ alert(content[lang].shareAlert); }
+
+applyStaticText();
+</script>
+</body>
+</html>
